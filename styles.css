@@ -1,0 +1,356 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #f5faf8;
+  color: #1b5e20;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #f5faf8, #e8f5e9);
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+  color: white;
+  margin-bottom: 20px;
+  box-shadow: 0 12px 30px rgba(27, 94, 32, 0.15);
+}
+
+.header-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  width: 100%;
+}
+
+.header-logo {
+  flex-shrink: 0;
+}
+
+.logo-placeholder {
+  width: 80px;
+  height: 80px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.header-text {
+  flex: 1;
+}
+
+.school-name {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.school-address {
+  margin: 4px 0;
+  font-size: 0.9rem;
+  opacity: 0.95;
+  line-height: 1.4;
+}
+
+.system-name {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffc107;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(27, 94, 32, 0.08);
+  margin-bottom: 20px;
+  border-left: 4px solid #ffc107;
+}
+
+.login-card {
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+  border-top: 4px solid #2e7d32;
+}
+
+.login-card h2 {
+  color: #1b5e20;
+  margin-top: 0;
+}
+
+.login-form,
+.record-form {
+  display: grid;
+  gap: 12px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary-card {
+  background: linear-gradient(135deg, #f1f8e9 0%, #e8f5e9 100%);
+  border: 1px solid #c8e6c9;
+  border-radius: 12px;
+  padding: 14px;
+  border-left: 4px solid #ffc107;
+}
+
+.summary-card strong {
+  display: block;
+  font-size: 1.25rem;
+  margin-top: 4px;
+}
+
+.teacher-report {
+  display: grid;
+  gap: 10px;
+}
+
+.teacher-report-item {
+  border: 1px solid #c8e6c9;
+  border-radius: 10px;
+  padding: 12px;
+  background: #f1f8e9;
+}
+
+.teacher-report-item strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.action-btn {
+  margin-right: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  padding: 10px 12px;
+  border: 1px solid #c8e6c9;
+  border-radius: 8px;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 10px;
+  transition: transform 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  background: #2e7d32;
+  color: white;
+}
+
+.primary-btn:hover {
+  background: #1b5e20;
+}
+
+.secondary-btn {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.secondary-btn:hover {
+  background: #c8e6c9;
+}
+
+.hidden {
+  display: none;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #f1f8e9 0%, #e8f5e9 100%);
+  padding: 16px;
+  border-radius: 12px;
+  border-left: 4px solid #2e7d32;
+}
+
+.toolbar h2 {
+  color: #1b5e20;
+  margin: 0;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.section-title h3 {
+  margin: 0 0 4px;
+  color: #1b5e20;
+}
+
+.section-title p {
+  margin: 0 0 14px;
+  color: #558b2f;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #c8e6c9;
+  text-align: left;
+}
+
+th {
+  color: #1b5e20;
+  font-size: 0.92rem;
+  font-weight: 600;
+  background: #f1f8e9;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  font-size: 0.85rem;
+}
+
+.status-pill.late {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.status-pill.admin {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.report-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.report-list li {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f1f8e9;
+  border: 1px solid #c8e6c9;
+}
+
+@media (max-width: 700px) {
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+  .app-shell {
+    padding: 12px;
+  }
+
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  table {
+    font-size: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 8px 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero h1 {
+    font-size: 1.4rem;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  .toolbar-actions {
+    flex-direction: column;
+  }
+}

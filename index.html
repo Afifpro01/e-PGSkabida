@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1b5e20" />
+    <meta name="description" content="Sistem Presensi Guru Digital SMK Bidayatul Hidayah" />
+    <title>Presensi Guru SKABIDA</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><text x='50%' y='50%' text-anchor='middle' dy='.3em' font-size='48' fill='%231b5e20'>📚</text></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.1/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode.js/1.5.3/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="header-content">
+          <div class="header-logo">
+            <div class="logo-placeholder">📚</div>
+          </div>
+          <div class="header-text">
+            <p class="school-name">SMK BIDAYATUL HIDAYAH</p>
+            <p class="school-address">Jl. KH. Yahdi Ds. Mojogeneng Kec. Jatirejo Pos 61373<br/>Kabupaten Mojokerto</p>
+            <p class="system-name">Sistem Presensi Guru Digital</p>
+          </div>
+        </div>
+      </header>
+
+      <section id="loginSection" class="card login-card">
+        <h2>Masuk ke sistem</h2>
+        <form id="loginForm" class="login-form">
+          <label>
+            Pilih peran
+            <select id="roleSelect" required>
+              <option value="guru">Guru</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <label>
+            Nama
+            <input id="nameInput" type="text" placeholder="Contoh: Bu Siti" required />
+          </label>
+          <label id="passwordLabel" class="hidden">
+            Password Admin
+            <input id="passwordInput" type="password" placeholder="Masukkan password admin" />
+          </label>
+          <button type="submit" class="primary-btn">Masuk</button>
+        </form>
+        <p class="hint">Admin wajib memakai password khusus agar data tidak bisa diubah sembarangan.</p>
+      </section>
+
+      <section id="dashboardSection" class="hidden">
+        <div class="toolbar">
+          <div>
+            <p class="eyebrow">Halo</p>
+            <h2 id="welcomeName">Nama pengguna</h2>
+          </div>
+          <div class="toolbar-actions">
+            <button id="logoutBtn" class="secondary-btn">Keluar</button>
+            <button id="exportBtn" class="primary-btn">Export Excel</button>
+            <button id="pdfBtn" class="primary-btn">Download PDF</button>
+          </div>
+        </div>
+
+        <div id="adminSummarySection" class="card">
+          <div class="section-title">
+            <h3>Ringkasan bulanan</h3>
+            <p>Informasi cepat mengenai total hadir, terlambat, dan guru yang tercatat.</p>
+          </div>
+          <div id="summaryCards" class="summary-cards"></div>
+        </div>
+
+        <div id="adminTeacherReportSection" class="card">
+          <div class="section-title">
+            <h3>Rekap per guru</h3>
+            <p>Ringkasan presensi untuk setiap guru berdasarkan data yang tersimpan.</p>
+          </div>
+          <div class="filter-row">
+            <button id="printReportBtn" type="button" class="primary-btn">Cetak laporan</button>
+          </div>
+          <div id="teacherReport" class="teacher-report"></div>
+        </div>
+
+        <div id="adminAttendanceSection" class="card">
+          <div class="section-title">
+            <h3>Data presensi guru</h3>
+            <p>Jam ontime, nama guru, mata pelajaran, dan catatan absensi harian.</p>
+          </div>
+
+          <div class="filter-row">
+            <label>
+              Filter tanggal
+              <input id="filterDateInput" type="date" />
+            </label>
+            <label>
+              Cari guru
+              <input id="searchInput" type="text" placeholder="Nama guru" />
+            </label>
+            <label>
+              Status
+              <select id="statusFilter">
+                <option value="">Semua</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Terlambat">Terlambat</option>
+                <option value="Lapor Admin">Lapor Admin</option>
+              </select>
+            </label>
+            <button id="clearFilterBtn" class="secondary-btn">Tampilkan semua</button>
+          </div>
+
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Jam</th>
+                <th>Nama Guru</th>
+                <th>Mata Pelajaran</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card admin-panel">
+          <div class="section-title">
+            <h3 id="panelTitle">Panel admin</h3>
+            <p id="panelHint">Admin bisa mengatur data presensi.</p>
+          </div>
+
+          <form id="passwordForm" class="record-form hidden">
+            <label>
+              Password Admin Baru
+              <input id="newPasswordInput" type="password" placeholder="Masukkan password baru" />
+            </label>
+            <button type="submit" class="primary-btn">Simpan Password</button>
+          </form>
+
+          <form id="teacherForm" class="record-form">
+            <label>
+              Nama Guru Baru
+              <input id="teacherNameInput" type="text" placeholder="Contoh: Bu Dewi" required />
+            </label>
+            <button type="submit" class="primary-btn">Tambah Guru</button>
+          </form>
+
+          <div class="filter-row">
+            <label>
+              Pilih guru untuk diubah/dihapus
+              <select id="teacherSelect"></select>
+            </label>
+            <button id="editTeacherBtn" type="button" class="secondary-btn">Edit nama guru</button>
+            <button id="deleteTeacherBtn" type="button" class="secondary-btn">Hapus guru</button>
+          </div>
+
+          <form id="editTeacherForm" class="record-form hidden">
+            <label>
+              Edit Nama Guru
+              <input id="editTeacherNameInput" type="text" placeholder="Nama guru yang diedit" required />
+            </label>
+            <button type="submit" class="primary-btn">Simpan Perubahan</button>
+          </form>
+
+          <div class="filter-row">
+            <button id="backupBtn" type="button" class="secondary-btn">Backup Data</button>
+            <button id="importBtn" type="button" class="secondary-btn">Impor Backup</button>
+            <button id="resetBtn" type="button" class="secondary-btn">Reset Data</button>
+          </div>
+          <input id="importFileInput" type="file" accept="application/json" class="hidden" />
+
+          <div class="section-title" style="margin-top: 2rem;">
+            <h3>Atur Jadwal Presensi Guru</h3>
+            <p>Tentukan jam presensi untuk setiap guru</p>
+          </div>
+
+          <form id="scheduleForm" class="record-form">
+            <label>
+              Pilih Guru
+              <select id="scheduleGuruSelect" required></select>
+            </label>
+            <label>
+              Jam Presensi
+              <input id="scheduleTimeInput" type="text" placeholder="Contoh: 13.00, 14.00, 15.30" required />
+            </label>
+            <label>
+              Mata Pelajaran
+              <input id="scheduleSubjectInput" type="text" placeholder="Contoh: Matematika" required />
+            </label>
+            <button type="submit" class="primary-btn">Simpan Jadwal</button>
+          </form>
+
+          <div id="scheduleList" style="margin-top: 1rem;"></div>
+
+          <div class="section-title" style="margin-top: 2rem;">
+            <h3>Generate QR Code Presensi</h3>
+            <p>Buat QR code presensi berdasarkan guru yang dipilih saja.</p>
+          </div>
+
+          <form id="barcodeGeneratorForm" class="record-form">
+            <label>
+              Pilih Guru
+              <select id="genScheduleSelect" required></select>
+            </label>
+            <button type="submit" class="primary-btn">Generate QR Code</button>
+          </form>
+
+          <div id="barcodeOutput" class="hidden" style="text-align: center; margin-top: 1.5rem; padding: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+            <div id="qrcodeContainer" style="display: inline-block; margin-bottom: 1rem;"></div>
+            <p id="barcodeText" style="font-family: monospace; font-size: 0.9rem; color: #666; word-break: break-all;"></p>
+            <button id="printBarcodeBtn" type="button" class="secondary-btn">Print QR Code</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Scan QR Code Absensi</h3>
+            <p>Scan QR code dari kamera untuk catat kehadiran Anda</p>
+          </div>
+
+          <div id="cameraContainer" class="hidden" style="margin-bottom: 1rem;">
+            <div id="qrReader" style="width: 100%; border-radius: 8px; overflow: hidden;"></div>
+            <button id="stopCameraBtn" type="button" class="secondary-btn" style="margin-top: 1rem; width: 100%;">Tutup Kamera</button>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <button id="startCameraBtn" type="button" class="secondary-btn" style="flex: 1;">🎥 Buka Kamera</button>
+            <button id="toggleManualBtn" type="button" class="secondary-btn" style="flex: 1;">⌨️ Input Manual</button>
+          </div>
+
+          <form id="barcodeInputForm" class="record-form">
+            <label>
+              Barcode/QR Code
+              <input id="barcodeInput" type="text" placeholder="Scan atau input barcode..." autofocus />
+            </label>
+            <button type="submit" class="primary-btn">Simpan Absensi</button>
+          </form>
+
+          <div id="barcodeResult" class="hidden" style="margin-top: 1rem; padding: 1rem; border-radius: 8px; background-color: #f0f9f6; border-left: 4px solid #2e7d32;">
+            <p><strong>Data tercatat:</strong></p>
+            <p id="resultText" style="margin-top: 0.5rem;"></p>
+          </div>
+        </div>
+
+        <div id="adminReportsSection" class="card">
+          <div class="section-title">
+            <h3>Catatan keterlambatan</h3>
+            <p>Guru dapat melaporkan keterlambatan dan admin melihatnya.</p>
+          </div>
+          <ul id="reportList" class="report-list"></ul>
+        </div>
+        <div id="scanSection" class="card hidden">
+          <div class="section-title">
+            <h3>Scan QR Code Absensi</h3>
+            <p>Scan QR code dari kamera untuk catat kehadiran Anda</p>
+          </div>
+
+          <div id="cameraContainer" class="hidden" style="margin-bottom: 1rem;">
+            <div id="qrReader" style="width: 100%; border-radius: 8px; overflow: hidden;"></div>
+            <button id="stopCameraBtn" type="button" class="secondary-btn" style="margin-top: 1rem; width: 100%;">Tutup Kamera</button>
+          </div>
+
+          <button id="startCameraBtn" type="button" class="secondary-btn" style="width: 100%; margin-bottom: 1rem;">🎥 Buka Kamera</button>
+
+          <form id="barcodeInputForm" class="record-form hidden">
+            <label>
+              Barcode/QR Code
+              <input id="barcodeInput" type="text" placeholder="Scan atau input barcode..." autofocus />
+            </label>
+          </form>
+
+          <div id="barcodeResult" class="hidden" style="margin-top: 1rem; padding: 1rem; border-radius: 8px; background-color: #f0f9f6; border-left: 4px solid #2e7d32;">
+            <p><strong>Data tercatat:</strong></p>
+            <p id="resultText" style="margin-top: 0.5rem;"></p>
+          </div>
+        </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    </script>
+  </body>
+</html>
