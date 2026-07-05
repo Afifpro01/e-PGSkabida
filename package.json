@@ -1,0 +1,24 @@
+{
+  "name": "e-pgskabida",
+  "version": "1.0.0",
+  "description": "Aplikasi presensi guru berbasis web/PWA.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Afifpro01/e-PGSkabida.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Afifpro01/e-PGSkabida/issues"
+  },
+  "homepage": "https://github.com/Afifpro01/e-PGSkabida#readme",
+  "dependencies": {
+    "firebase-admin": "^14.1.0"
+  }
+}

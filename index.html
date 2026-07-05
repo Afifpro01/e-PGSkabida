@@ -13,6 +13,22 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode.js/1.5.3/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <!-- Firebase SDKs (compat) - only enable cloud sync if you fill FIREBASE_CONFIG below -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script>
+      // Jika ingin memakai Firebase realtime cloud (direkomendasikan untuk membuat admin melihat beberapa HP sekaligus),
+      // isi konfigurasi di bawah dengan konfigurasi project Firebase Anda. Jika dibiarkan kosong, sinkronisasi cloud akan nonaktif.
+      window.FIREBASE_CONFIG = {
+        // apiKey: "...",
+        // authDomain: "...",
+        // projectId: "...",
+        // storageBucket: "...",
+        // messagingSenderId: "...",
+        // appId: "..."
+      };
+    </script>
   </head>
   <body>
     <div class="app-shell">
@@ -40,8 +56,12 @@
             </select>
           </label>
           <label>
-            Nama
-            <input id="nameInput" type="text" placeholder="Contoh: Bu Siti" required />
+            Nama (guru)
+            <input id="nameInput" type="text" placeholder="Contoh: Bu Siti" />
+          </label>
+          <label id="emailLabel" class="hidden">
+            Email (admin)
+            <input id="emailInput" type="email" placeholder="admin@contoh.com" />
           </label>
           <label id="passwordLabel" class="hidden">
             Password Admin

@@ -16,6 +16,8 @@ const loginForm = document.getElementById('loginForm');
 const roleSelect = document.getElementById('roleSelect');
 const passwordLabel = document.getElementById('passwordLabel');
 const passwordInput = document.getElementById('passwordInput');
+const emailLabel = document.getElementById('emailLabel');
+const emailInput = document.getElementById('emailInput');
 const logoutBtn = document.getElementById('logoutBtn');
 const exportBtn = document.getElementById('exportBtn');
 const pdfBtn = document.getElementById('pdfBtn');
@@ -65,6 +67,78 @@ const qrReader = document.getElementById('qrReader');
 const adminPanel = document.querySelector('.admin-panel');
 
 let html5QrcodeScanner = null;
+
+// -- Firebase optional sync (inisialisasi hanya jika window.FIREBASE_CONFIG diisi di index.html) --
+let firebaseEnabled = false;
+let firebaseApp = null;
+let firestore = null;
+let firebaseAuth = null;
+
+function initFirebase() {
+  try {
+    const cfg = window.FIREBASE_CONFIG;
+    if (!cfg || !cfg.projectId) return;
+    firebaseApp = firebase.initializeApp(cfg);
+    firebaseAuth = firebase.auth();
+    firestore = firebase.firestore();
+    // enable offline persistence where supported
+    try { firestore.enablePersistence(); } catch (e) { console.warn('Persistence not enabled', e); }
+    firebaseEnabled = true;
+    firebaseAuth.signInAnonymously().catch((e) => console.warn('Firebase auth failed', e));
+    startFirestoreListener();
+    console.log('Firebase initialized');
+  } catch (err) {
+    console.warn('Firebase init error', err);
+  }
+}
+
+function sendRecordToCloud(record) {
+  if (!firebaseEnabled || !firestore) return;
+  try {
+    const doc = {
+      id: record.id,
+      userId: (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : null,
+      tanggal: record.tanggal,
+      jam: record.jam,
+      namaGuru: record.namaGuru,
+      mataPelajaran: record.mataPelajaran,
+      status: record.status,
+      catatan: record.catatan || ''
+    };
+    firestore.collection('presences').add(doc).catch((e) => console.warn('Failed to send presence', e));
+  } catch (e) { console.warn(e); }
+}
+
+function startFirestoreListener() {
+  if (!firebaseEnabled || !firestore) return;
+  try {
+    firestore.collection('presences').orderBy('jam', 'desc').limit(200).onSnapshot((snap) => {
+      snap.docChanges().forEach((change) => {
+        if (change.type === 'added') {
+          const data = change.doc.data();
+          // Jika admin, tambahkan ke daftar lokal bila belum ada
+          if (state.currentUser?.role === 'admin') {
+            const exists = state.records.find(r => String(r.id) === String(data.id));
+            if (!exists) {
+              const rec = {
+                id: data.id || Date.now(),
+                tanggal: data.tanggal || (data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toISOString().slice(0,10) : new Date().toISOString().slice(0,10)),
+                jam: data.jam || '',
+                namaGuru: data.namaGuru || '',
+                mataPelajaran: data.mataPelajaran || '-',
+                status: data.status || 'Hadir',
+                catatan: data.catatan || ''
+              };
+              state.records.unshift(rec);
+              saveState();
+              render();
+            }
+          }
+        }
+      });
+    });
+  } catch (e) { console.warn('Listener error', e); }
+}
 
 function loadState() {
   try {
@@ -279,18 +353,69 @@ function updatePasswordVisibility() {
   const isAdmin = roleSelect.value === 'admin';
   passwordLabel.classList.toggle('hidden', !isAdmin);
   passwordInput.required = isAdmin;
+  if (emailLabel && emailInput) {
+    emailLabel.classList.toggle('hidden', !isAdmin);
+    emailInput.required = isAdmin;
+  }
 }
 
 roleSelect.addEventListener('change', updatePasswordVisibility);
+
+// Set initial visibility
+updatePasswordVisibility();
 
 loginForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const role = roleSelect.value;
   const name = document.getElementById('nameInput').value.trim();
+  const email = (emailInput && emailInput.value) ? emailInput.value.trim() : '';
   const password = passwordInput.value;
 
   if (!name) return;
 
+  // If Firebase enabled, use Firebase Auth
+  if (firebaseEnabled && firebaseAuth) {
+    if (role === 'admin') {
+      // Expect admin to enter email in the email field
+      if (!email || !password) {
+        alert('Masukkan email dan password admin.');
+        return;
+      }
+      firebaseAuth.signInWithEmailAndPassword(email, password)
+        .then((res) => {
+          const user = res.user || firebaseAuth.currentUser;
+          state.currentUser = { role: 'admin', name: user.email || email, uid: user.uid };
+          saveState();
+          render();
+        })
+        .catch((err) => {
+          alert('Login admin gagal: ' + (err.message || err));
+        });
+      return;
+    }
+
+    // guru -> anonymous sign-in, then set profile displayName
+    firebaseAuth.signInAnonymously()
+      .then((res) => {
+        const user = firebaseAuth.currentUser;
+        if (user && name) {
+          user.updateProfile({ displayName: name }).catch(() => {});
+        }
+        state.currentUser = { role: 'guru', name: name, uid: user ? user.uid : null };
+        saveState();
+        render();
+      })
+      .catch((err) => {
+        console.warn('Anon sign-in failed', err);
+        // fallback to local auth
+        state.currentUser = { role, name };
+        saveState();
+        render();
+      });
+    return;
+  }
+
+  // Fallback: local-only auth
   if (role === 'admin' && password !== state.adminPassword) {
     alert('Password admin salah.');
     return;
@@ -307,6 +432,9 @@ printReportBtn.addEventListener('click', () => {
 });
 
 logoutBtn.addEventListener('click', () => {
+  if (firebaseEnabled && firebaseAuth) {
+    firebaseAuth.signOut().catch(() => {});
+  }
   state.currentUser = null;
   saveState();
   render();
@@ -541,6 +669,7 @@ barcodeInputForm.addEventListener('submit', (event) => {
 
   state.records.unshift(record);
   saveState();
+  sendRecordToCloud(record);
   
   resultText.innerHTML = `<strong>${namaGuru}</strong> - ${jam} (${mataPelajaran}) <br/>Status: Hadir ✓`;
   barcodeResult.classList.remove('hidden');
@@ -815,4 +944,5 @@ pdfBtn.addEventListener('click', () => {
   }
 });
 
+initFirebase();
 render();
